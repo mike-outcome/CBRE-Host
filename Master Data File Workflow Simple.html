@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CBRE Host — Master Data File Pipeline</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #111;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  .diagram {
+    width: 1020px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .section-label {
+    color: #888;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 28px;
+    width: 100%;
+    text-align: center;
+  }
+  .section-label:first-child { margin-top: 0; }
+  .row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .box {
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 200px;
+    max-width: 310px;
+    flex: 1;
+    position: relative;
+  }
+  .box h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .box p {
+    font-size: 11.5px;
+    font-weight: 400;
+    opacity: 0.9;
+    line-height: 1.4;
+  }
+  .box code {
+    background: #ffffff22;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .trigger { background: #1a5c3a; color: #fff; }
+  .intake { background: #0d7a3e; color: #fff; min-width: 420px; max-width: 560px; }
+  .input-csv { background: #1b3a5c; color: #fff; min-width: 220px; max-width: 240px; }
+  .process { background: #2c4a6e; color: #fff; }
+  .output { background: #3a3a3a; color: #fff; }
+  .delivery { background: #5c3a1b; color: #fff; }
+  .connector {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 28px;
+    position: relative;
+    width: 100%;
+  }
+  .connector-single { width: 2px; height: 28px; background: #555; }
+  .connector-merge {
+    position: relative;
+    width: 500px;
+    height: 28px;
+  }
+  .connector-merge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22%;
+    width: 56%;
+    height: 14px;
+    border-left: 2px solid #555;
+    border-right: 2px solid #555;
+  }
+  .connector-merge::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 14px;
+    background: #555;
+  }
+  .connector-split-out {
+    position: relative;
+    width: 720px;
+    height: 28px;
+  }
+  .connector-split-out::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 14px;
+    background: #555;
+  }
+  .connector-split-out::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 12%;
+    width: 76%;
+    height: 14px;
+    border-left: 2px solid #555;
+    border-right: 2px solid #555;
+    border-top: 2px solid #555;
+  }
+</style>
+</head>
+<body>
+<div class="diagram">
+
+  <div class="section-label">Trigger</div>
+  <div class="row">
+    <div class="box trigger" style="max-width: 480px;">
+      <h3>Weekly Email from VTS Looker</h3>
+      <p>Every Sunday — Zach Targos sends zipped CSVs.<br>Files arrive staggered across multiple emails.</p>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-single"></div></div>
+
+  <div class="row">
+    <div class="box intake">
+      <h3>Email Intake &amp; Buffer</h3>
+      <p>Monitor inbox &rarr; extract CSVs from each .zip<br>Buffer until all 6 expected files received<br>Validate filenames before proceeding</p>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-single"></div></div>
+
+  <div class="section-label">Input — 6 Property-Level CSVs (keyed by <code style="background:#ffffff22;padding:1px 5px;border-radius:3px;font-size:11px;color:#bbb;">channel name</code>)</div>
+  <div class="row" style="gap: 10px;">
+    <div class="box input-csv">
+      <h3>content_analytics<br>_by_property</h3>
+      <p>Content engagement<br>(impressions, views)</p>
+    </div>
+    <div class="box input-csv">
+      <h3>content_created<br>_by_property</h3>
+      <p>Content creation metrics</p>
+    </div>
+    <div class="box input-csv">
+      <h3>access_scans<br>_by_property</h3>
+      <p>Mobile access scan counts</p>
+    </div>
+  </div>
+  <div class="row" style="gap: 10px; margin-top: 10px;">
+    <div class="box input-csv">
+      <h3>user_activity_metrics<br>_by_property</h3>
+      <p>Engagement, adoption,<br>retention</p>
+    </div>
+    <div class="box input-csv">
+      <h3>property_info</h3>
+      <p>Tenants, square footage,<br>head count, growth</p>
+    </div>
+    <div class="box input-csv">
+      <h3>work_orders<br>_by_property</h3>
+      <p>Creation, completion,<br>equipment, assignees</p>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-merge"></div></div>
+
+  <div class="section-label">Transformation</div>
+  <div class="row">
+    <div class="box process">
+      <h3>Merge &amp; Format</h3>
+      <p>Read all 6 CSVs<br>Join on <code>channel name</code> (one row per property)<br>Apply CBRE column order, naming, number formats<br>Build the "Merge" tab</p>
+    </div>
+    <div class="box process">
+      <h3>Append to History</h3>
+      <p>Tag each row with week date<br>Append to running dataset<br>Same workbook structure used for week / month / quarter / YTD views</p>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-single"></div></div>
+
+  <div class="section-label">Output</div>
+  <div class="row">
+    <div class="box output" style="max-width: 560px;">
+      <h3>Master Data File <code>.xlsx</code></h3>
+      <p>Single workbook containing:<br>
+      &bull; <strong>Merge</strong> tab &mdash; all 6 sources consolidated by <code>channel name</code> (the deliverable)<br>
+      &bull; 6 source tabs &mdash; one per input CSV (for traceability)<br>
+      CBRE formatting applied. Same structure used for weekly, monthly, and YTD rollups.</p>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-single"></div></div>
+
+  <div class="row">
+    <div class="box delivery" style="max-width: 480px;">
+      <h3>Delivery</h3>
+      <p>Automated email to designated CBRE recipients<br>Archive copy stored internally</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
